@@ -1,0 +1,57 @@
+version: '3.9'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: HeniAI-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend-node:
+    build: ./backend-node
+    container_name: HeniAI-backend-node
+    restart: unless-stopped
+    env_file: ./backend-node/.env
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/HeniAI
+      - PY_API_URL=http://backend-py:8000
+    ports:
+      - '5000:5000'
+    depends_on:
+      mongo:
+        condition: service_healthy
+      backend-py:
+        condition: service_started
+
+  backend-py:
+    build: ./backend-py
+    container_name: HeniAI-backend-py
+    restart: unless-stopped
+    env_file: ./backend-py/.env
+    ports:
+      - '8000:8000'
+
+  frontend:
+    build: ./frontend
+    container_name: HeniAI-frontend
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_NODE_API_URL=http://localhost:5000
+      - NEXT_PUBLIC_PY_API_URL=http://localhost:8000
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend-node
+      - backend-py
+
+volumes:
+  mongo-data:

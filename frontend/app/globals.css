@@ -1,0 +1,212 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #000000;
+  color: #e7e9f0;
+  font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+
+/* Fixed full-viewport backdrop, sits behind all page content. Flat black —
+   the colored mesh gradient has been removed site-wide. */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  background-color: #000000;
+  z-index: -2;
+}
+
+/* Reusable glassmorphism surface */
+.glass {
+  background: rgba(10, 10, 10, 0.55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.glass-strong {
+  background: rgba(10, 10, 10, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* --- Slate redesign surfaces (flat, no gradients/blur) --- */
+/* Used by pages migrated to the new neutral-graphite + clay-accent direction. */
+.slate-page {
+  background-color: #000000;
+  color: #e8e9eb;
+  min-height: 100vh;
+}
+
+.slate-surface {
+  background: #0d0d0f;
+  border: 1px solid #262931;
+}
+
+.slate-surface-raised {
+  background: #111113;
+  border: 1px solid #262931;
+}
+
+.slate-surface-sunken {
+  background: #050506;
+  border: 1px solid #2c2f35;
+}
+
+.slate-divider {
+  border-color: #262931;
+}
+
+/* Thin scrollbar matching the slate surfaces */
+.slate-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.slate-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.slate-scroll::-webkit-scrollbar-thumb {
+  background: #2c2f35;
+  border-radius: 6px;
+}
+.slate-scroll::-webkit-scrollbar-thumb:hover {
+  background: #3a3e46;
+}
+
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Animated gradient border trail used on card hover */
+.glow-border-trail {
+  position: relative;
+}
+.glow-border-trail::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from 0deg, transparent, currentColor, transparent 30%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  animation: spin 3s linear infinite;
+}
+.glow-border-trail:hover::before {
+  opacity: 0.6;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Form elements need explicit dark styling since browser defaults are light */
+input, textarea, select {
+  color-scheme: dark;
+}
+input::placeholder, textarea::placeholder {
+  color: rgba(231, 233, 240, 0.35);
+}
+
+/* --- Flip card 3D mechanics --- */
+.flip-scene {
+  perspective: 1400px;
+}
+.flip-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-card {
+    transition: none;
+  }
+}
+
+/* Signature gradient text + border, reused across the new design */
+.text-signature-gradient {
+  background-image: linear-gradient(135deg, #8B5CF6 0%, #EC4899 55%, #F97316 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.border-gradient-glow {
+  position: relative;
+  border-radius: inherit;
+}
+.border-gradient-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(139,92,246,0.6), rgba(236,72,153,0.6), rgba(249,115,22,0.6));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Foil sheen sweep shown briefly on flip */
+@keyframes sheen-sweep {
+  0% { transform: translateX(-120%) rotate(8deg); opacity: 0; }
+  35% { opacity: 0.55; }
+  100% { transform: translateX(120%) rotate(8deg); opacity: 0; }
+}
+.sheen-sweep {
+  position: absolute;
+  top: -50%;
+  left: 0;
+  width: 40%;
+  height: 200%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.5), transparent);
+  pointer-events: none;
+  animation: sheen-sweep 0.7s ease-out;
+}
